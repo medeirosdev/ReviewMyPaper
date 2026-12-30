@@ -1,0 +1,58 @@
+id: generic
+name: Generic CS conference
+source: Synthesis of criteria shared by NeurIPS, ICLR, ACL ARR, ACM SIGSOFT and SBC events
+notes: >
+  Use when your venue has no profile yet. Copy this file and adapt it to the
+  call for papers of your target conference.
+guidance: >
+  Judge the paper as a careful, fair program-committee member would.
+criteria:
+  - id: soundness
+    name: Soundness
+    lens: soundness
+    question: >
+      Are the claims supported by adequate evidence (experiments, proofs,
+      analysis)? Are methods, baselines, statistics and evaluation appropriate?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+  - id: novelty
+    name: Originality / Novelty
+    lens: novelty
+    question: >
+      Does the paper contribute new ideas, methods, data or insights relative to
+      prior work? Is related work adequately positioned and cited?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+  - id: significance
+    name: Significance
+    lens: significance
+    question: >
+      Would the community care? Does it advance the state of the art or open
+      new directions?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+  - id: clarity
+    name: Clarity / Presentation
+    lens: clarity
+    question: >
+      Is the paper well organized and clearly written so that an expert can
+      understand and evaluate it?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+  - id: reproducibility
+    name: Reproducibility
+    lens: reproducibility
+    question: >
+      Is there enough detail (data, code, hyperparameters, setup) for others to
+      reproduce the results?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+overall:
+  name: Overall recommendation
+  accept_threshold: 4
+  scale:
+    labels: {6: strong accept, 5: accept, 4: weak accept, 3: weak reject, 2: reject, 1: strong reject}
+confidence:
+  labels: {5: certain, 4: confident, 3: fairly confident, 2: willing to defend with doubts, 1: educated guess}
+checklist:
+  - Claims in the abstract and introduction match the actual results.
+  - Limitations are stated explicitly.
+  - Baselines are recent and fairly tuned.
+  - Results report variance / statistical significance where relevant.
+  - Data, code and setup are described or released.
+  - Ethical and societal risks are discussed when applicable.

@@ -1,0 +1,85 @@
+id: acl_arr
+name: ACL Rolling Review (ACL / EMNLP / NAACL / EACL)
+source: https://aclrollingreview.org/reviewform
+notes: >
+  ARR separates Soundness (is it correct and well supported, regardless of
+  novelty) from Excitement (subjective interest). Findings acceptance mainly
+  depends on soundness and reproducibility. Overall assessment uses half
+  points in the real form; here it is rounded to integers.
+guidance: >
+  Do not penalize a paper for not using the trendiest method, for being about
+  a non-English language, or for negative results. Check the ACL code of ethics
+  and the authors' responsible NLP checklist.
+criteria:
+  - id: soundness
+    name: Soundness
+    lens: soundness
+    question: >
+      Given its scope, does the paper provide sufficient support for its
+      arguments and claims? Consider the depth and breadth of the research
+      questions, technical soundness of experiments and methodological validity
+      of the evaluation. Do NOT consider novelty or excitement here.
+    scale:
+      labels:
+        5: excellent - one of the most thorough studies I have seen
+        4: strong - sufficient support for all major claims
+        3: acceptable - sufficient support for main claims, some minor points need more
+        2: poor - some main claims are insufficiently supported
+        1: major issues - not yet sufficiently thorough to warrant publication
+  - id: excitement
+    name: Excitement
+    lens: significance
+    question: >
+      How exciting is this paper for the community? Subjective; does not have
+      to follow what is popular in the field.
+    scale:
+      labels:
+        5: highly exciting
+        4: exciting
+        3: interesting
+        2: potentially interesting
+        1: not exciting
+  - id: novelty
+    name: Novelty and related work
+    lens: novelty
+    question: >
+      Is the contribution new with respect to prior work, and is related work
+      (including non-English and non-arXiv work) adequately discussed?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+  - id: reproducibility
+    name: Reproducibility
+    lens: reproducibility
+    question: >
+      Could the results be reproduced from the paper and supplementary material
+      (data, code, settings, variance)?
+    scale:
+      labels:
+        5: could easily reproduce
+        4: could mostly reproduce
+        3: could reproduce with some difficulty
+        2: would be hard pressed to reproduce
+        1: could not reproduce
+  - id: ethics
+    name: Ethical concerns
+    lens: ethics
+    question: >
+      Are there ethical concerns (data consent, licenses, bias, dual use,
+      environmental cost) that are not addressed?
+    scale: {labels: {3: no concerns, 2: minor concerns, 1: serious concerns}}
+overall:
+  name: Overall assessment
+  accept_threshold: 3
+  scale:
+    labels:
+      5: consider for award
+      4: conference (main)
+      3: findings
+      2: resubmit next cycle
+      1: do not resubmit
+confidence:
+  labels: {5: positive that my evaluation is correct, 4: quite sure, 3: pretty sure, 2: willing to defend, 1: not my area}
+checklist:
+  - A limitations section is present (required by ARR).
+  - The responsible NLP checklist is consistent with the paper.
+  - Datasets and models are documented with licenses and intended use.
+  - Results on non-English languages are not penalized nor overgeneralized.

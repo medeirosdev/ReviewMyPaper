@@ -1,0 +1,73 @@
+id: neurips
+name: NeurIPS (Main Track)
+source: https://neurips.cc/Conferences/2026/ReviewerGuidelines
+notes: >
+  Scales follow the NeurIPS 2025/2026 form as publicly documented (4-point
+  sub-scores, 6-point overall). Check the current year's form before relying on
+  exact wording. Evaluate according to the contribution type the authors
+  selected (e.g. theory = rigor, concept & feasibility = originality).
+guidance: >
+  Reviews must be informative and substantiated; superficial, unsupported
+  reviews are worse than none. Answering "no" to a checklist item is not, by
+  itself, grounds for rejection. Ethics is handled via the broader impact
+  statement, not the four core criteria.
+criteria:
+  - id: quality
+    name: Quality
+    lens: soundness
+    question: >
+      Is the submission technically sound? Are claims well supported by theory
+      or experiments? Is it a complete piece of work? Are the authors careful
+      and honest about strengths and weaknesses?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: clarity
+    name: Clarity
+    lens: clarity
+    question: >
+      Is the submission clearly written and well organized? Does it inform the
+      reader adequately so an expert could reproduce its results?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: significance
+    name: Significance
+    lens: significance
+    question: >
+      Are the results impactful for the community? Are others likely to use or
+      build on the ideas? Does it address a difficult task better than prior work?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: originality
+    name: Originality
+    lens: novelty
+    question: >
+      Does the work provide new insights or deepen understanding? Is it clear
+      how it differs from previous contributions, with related work cited?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: reproducibility
+    name: Reproducibility (paper checklist)
+    lens: reproducibility
+    question: >
+      Does the paper, together with the NeurIPS paper checklist answers,
+      disclose what is needed to reproduce the main results (data, code,
+      compute, hyperparameters, error bars)?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+overall:
+  name: Overall
+  accept_threshold: 4
+  scale:
+    labels:
+      6: strong accept
+      5: accept
+      4: borderline accept
+      3: borderline reject
+      2: reject
+      1: strong reject
+confidence:
+  labels: {5: absolutely certain, 4: confident, 3: fairly confident, 2: willing to defend, 1: educated guess}
+checklist:
+  - The abstract and introduction accurately reflect the contributions and scope.
+  - Limitations are discussed.
+  - Full assumptions and complete proofs are provided for theoretical results.
+  - Experimental details sufficient to reproduce the main results are disclosed.
+  - Error bars / statistical significance are reported for the main results.
+  - Compute resources are described.
+  - Broader impacts (positive and negative) are discussed.
+  - Licenses of existing assets are respected and credited.

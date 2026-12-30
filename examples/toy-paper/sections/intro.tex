@@ -1,0 +1,13 @@
+\section{Introduction}
+\label{sec:intro}
+Large language models are expensive to adapt, and parameter-efficient
+fine-tuning (PEFT) has become the standard approach~\cite{hu2021lora,houlsby2019adapters}.
+However, existing methods apply the same adapter to every token, which wastes
+compute on easy tokens. It is well known that most tokens in domain text are
+trivial to predict.
+
+In this paper we introduce SGA, which combines adapters with MoE-style routing.
+Our contributions are: (i) a sparse gated adapter layer; (ii) a load-balancing
+objective for adapters; and (iii) an extensive evaluation showing SGA is
+state-of-the-art on domain transfer. We also provide a theoretical analysis of
+the router's convergence in Section~\ref{sec:theory}.

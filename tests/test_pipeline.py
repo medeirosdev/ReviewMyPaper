@@ -1,0 +1,88 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from reviewmypaper.eval import metrics, perturb, recall
+from reviewmypaper.ingest import load_document
+from reviewmypaper.llm import make_backends
+from reviewmypaper.llm.base import extract_json, validate
+from reviewmypaper.pipeline.orchestrator import RunConfig, _snap, run_review
+from reviewmypaper.pipeline.quality import heuristic_flags
+from reviewmypaper.pipeline.revise import build_actions, run_revise
+from reviewmypaper.report.markdown import render_review
+from reviewmypaper.venues import list_venues, load_venue
+
+TOY = Path(__file__).parent.parent / "examples" / "toy-paper"
+
+
+@pytest.mark.parametrize("vid", [v for v, _ in list_venues()])
+def test_all_venues_load(vid):
+    v = load_venue(vid)
+    assert v.criteria and v.overall.min < v.overall.max
+    assert v.overall.min <= v.accept_threshold <= v.overall.max
+
+
+def test_validate_and_extract():
+    schema = {"type": "object", "properties": {"n": {"type": "integer", "minimum": 1, "maximum": 4}}, "required": ["n"]}
+    assert validate({"n": 3}, schema) == []
+    assert validate({"n": 9}, schema)
+    assert validate({}, schema)
+    assert extract_json('blah ```json\n{"n": 2}\n``` blah') == {"n": 2}
+
+
+def test_snap_to_allowed_scale():
+    assert _snap(7, [1, 3, 5, 6, 8, 10]) in (6, 8)
+    assert _snap(4, [1, 3, 5, 6, 8, 10]) == 5
+
+
+def test_heuristic_quality_flags():
+    assert "vague" in heuristic_flags("The paper needs more experiments.", "")
+    assert "novelty_claim_without_reference" in heuristic_flags("The method is not novel at all, it is incremental work.", "Cite things properly please.")
+    assert heuristic_flags("The ablation in Table 3 removes the router but keeps the auxiliary loss, so the effect of routing is confounded.", "Add an ablation removing both the router and the loss.") == []
+
+
+def test_full_review_with_mock(tmp_path):
+    doc = load_document(TOY)
+    venue = load_venue("neurips")
+    backends = make_backends("mock", trace_path=tmp_path / "trace.jsonl")
+    res = run_review(doc, venue, backends, RunConfig(ensemble=2, reflections=1, novelty_search=False))
+    assert res["meta"]["overall"] in venue.overall.allowed()
+    assert set(res["scores"]) == {c.id for c in venue.criteria}
+    assert res["grounding"]["rate"] == 1.0
+    assert res["semantic"]["scores"]["justification"] >= 0
+    md = render_review(res)
+    assert "## Weaknesses" in md and "Semantic analysis" in md
+    assert (tmp_path / "trace.jsonl").exists()
+    json.dumps(res)  # serializable
+    assert build_actions(res, 10)
+
+
+def test_revise_loop_with_mock_never_touches_original(tmp_path):
+    before = {p: p.read_bytes() for p in TOY.rglob("*") if p.is_file()}
+    be = make_backends("mock")
+    summary = run_revise(TOY, load_venue("generic"), be, be[0], RunConfig(ensemble=1, reflections=0, novelty_search=False), tmp_path / "out", max_rounds=1)
+    assert summary["history"][0]["round"] == 0
+    assert (tmp_path / "out" / "work" / "main.tex").exists()
+    assert (tmp_path / "out" / "summary.md").exists()
+    after = {p: p.read_bytes() for p in TOY.rglob("*") if p.is_file()}
+    assert before == after
+
+
+def test_spearman():
+    assert metrics.spearman([1, 2, 3, 4], [10, 20, 30, 40]) == pytest.approx(1.0)
+    assert metrics.spearman([1, 2, 3, 4], [4, 3, 2, 1]) == pytest.approx(-1.0)
+    assert metrics.spearman([1, 1, 2], [1, 2, 3]) == pytest.approx(0.866, abs=1e-3)
+
+
+def test_perturb_and_span_recall():
+    doc = load_document(TOY)
+    pdoc, inj = perturb.perturb(doc, seed=1)
+    kinds = {i.kind for i in inj}
+    assert {"overclaim", "contradiction", "unsupported_fact", "remove_citation"} <= kinds
+    assert pdoc.full_text != doc.full_text
+    over = next(i for i in inj if i.kind == "overclaim")
+    fake_review = {"meta": {"weaknesses": [{"point": "overclaim", "suggestion": "", "evidence": [{"quote": over.perturbed[:60]}]}]}, "semantic": None}
+    sc = recall.score(fake_review, perturb.manifest(inj))
+    assert sc["details"][over.id]["detected"] is True
+    assert 0 < sc["recall"] < 1

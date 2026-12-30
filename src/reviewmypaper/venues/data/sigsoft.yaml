@@ -1,0 +1,63 @@
+id: sigsoft
+name: ACM SIGSOFT venues (ICSE, FSE, ASE, ISSTA...) - Empirical Standards
+source: https://www2.sigsoft.org/EmpiricalStandards/docs/standards
+notes: >
+  Based on the ACM SIGSOFT Empirical Standards "General Standard". For a
+  specific method (experiment, case study, survey, MSR, systematic review...)
+  add the essential attributes of that standard to the checklist.
+guidance: >
+  Trustworthiness matters more than importance. Classify each issue as a
+  violation of an ESSENTIAL attribute (blocking), DESIRABLE (improvement) or
+  EXTRAORDINARY (bonus). Avoid reviewing antipatterns: vague, unactionable
+  criticism; demanding a different study; penalizing negative results;
+  "not novel" without citing the overlapping work.
+criteria:
+  - id: soundness
+    name: Methodological soundness (essential attributes)
+    lens: soundness
+    question: >
+      Does the paper state research questions, justify the chosen methodology,
+      describe data collection and analysis in enough detail, and support
+      conclusions with the evidence? Are threats to validity discussed?
+    scale: {labels: {5: all essential attributes met, 4: minor gaps, 3: some gaps, 2: major gaps, 1: essential attributes violated}}
+  - id: novelty
+    name: Contribution and related work
+    lens: novelty
+    question: >
+      Does the paper explain how it advances knowledge and position itself
+      against relevant prior work?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+  - id: significance
+    name: Significance
+    lens: significance
+    question: >
+      Does the paper discuss implications for research and practice?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+  - id: clarity
+    name: Presentation
+    lens: clarity
+    question: >
+      Is the paper concise, well organized, and free of unnecessary jargon?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+  - id: reproducibility
+    name: Open science / replicability
+    lens: reproducibility
+    question: >
+      Are artifacts (data, scripts, instruments) shared or their absence
+      justified?
+    scale: {labels: {5: excellent, 4: good, 3: acceptable, 2: weak, 1: poor}}
+overall:
+  name: Recommendation
+  accept_threshold: 3
+  scale:
+    labels: {4: accept, 3: minor revision, 2: major revision, 1: reject}
+confidence:
+  labels: {5: expert, 4: knowledgeable, 3: informed outsider, 2: limited, 1: none}
+checklist:
+  - States a purpose, problem, objective or research question.
+  - Explains why the problem deserves study and what is new.
+  - Defines jargon, acronyms and key concepts.
+  - Justifies the research method and describes it in enough detail.
+  - Discusses validity threats / limitations.
+  - Conclusions follow from the results.
+  - Acknowledges and handles ethical issues (consent, privacy).

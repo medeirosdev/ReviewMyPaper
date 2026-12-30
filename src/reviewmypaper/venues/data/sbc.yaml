@@ -1,0 +1,68 @@
+id: sbc
+name: Eventos SBC (SBRC, SBBD, SBES, SBSeg, WebMedia... via JEMS)
+source: Community approximation - adjust to the event's call for papers
+notes: >
+  The SBC does not publish a single review form; each event configures its own
+  form in JEMS. This profile approximates the criteria common in SBC calls
+  (originality, technical quality, relevance to the event, presentation,
+  references) with a -3..+3 overall score. Edit it to match your event.
+guidance: >
+  Avalie como um membro do comitê de programa de um simpósio da SBC. Considere
+  a adequação ao escopo do evento, a contribuição para a comunidade brasileira e
+  internacional, e o limite de páginas no formato SBC.
+criteria:
+  - id: originalidade
+    name: Originalidade
+    lens: novelty
+    question: >
+      O trabalho apresenta contribuição original em relação ao estado da arte?
+      Os trabalhos relacionados estão adequadamente discutidos?
+    scale: {labels: {5: excelente, 4: bom, 3: regular, 2: fraco, 1: insuficiente}}
+  - id: qualidade_tecnica
+    name: Qualidade técnica
+    lens: soundness
+    question: >
+      A metodologia é adequada e as conclusões são sustentadas pelos resultados
+      (experimentos, provas, análises)?
+    scale: {labels: {5: excelente, 4: bom, 3: regular, 2: fraco, 1: insuficiente}}
+  - id: relevancia
+    name: Relevância para o evento
+    lens: significance
+    question: >
+      O tema é relevante e está no escopo do evento? Qual o impacto esperado?
+    scale: {labels: {5: excelente, 4: bom, 3: regular, 2: fraco, 1: insuficiente}}
+  - id: apresentacao
+    name: Apresentação
+    lens: clarity
+    question: >
+      O texto é claro, bem organizado e segue o formato exigido?
+    scale: {labels: {5: excelente, 4: bom, 3: regular, 2: fraco, 1: insuficiente}}
+  - id: reprodutibilidade
+    name: Reprodutibilidade
+    lens: reproducibility
+    question: >
+      Há detalhes suficientes (dados, código, configuração) para reproduzir os
+      resultados?
+    scale: {labels: {5: excelente, 4: bom, 3: regular, 2: fraco, 1: insuficiente}}
+overall:
+  name: Avaliação geral
+  accept_threshold: 1
+  scale:
+    min: -3
+    max: 3
+    labels:
+      3: aceite forte
+      2: aceite
+      1: aceite fraco
+      0: neutro
+      -1: rejeição fraca
+      -2: rejeição
+      -3: rejeição forte
+confidence:
+  labels: {5: especialista, 4: alta, 3: média, 2: baixa, 1: nenhuma}
+checklist:
+  - O problema e os objetivos estão claramente definidos.
+  - As contribuições estão explícitas na introdução.
+  - A avaliação experimental sustenta as conclusões.
+  - As limitações e ameaças à validade são discutidas.
+  - O artigo respeita o formato e o limite de páginas do evento.

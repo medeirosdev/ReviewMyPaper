@@ -1,0 +1,57 @@
+id: iclr
+name: ICLR
+source: https://iclr.cc/Conferences/2025/ReviewerGuide
+notes: >
+  ICLR uses 1-4 sub-scores (soundness, presentation, contribution) and an
+  overall rating on {1,3,5,6,8,10}. Verify against the current reviewer guide.
+guidance: >
+  Answer: What problem does the paper tackle? Is the approach well motivated
+  and placed in the literature? Does it support its claims (theoretically or
+  empirically, correct and rigorous)? What is the significance of the work?
+criteria:
+  - id: soundness
+    name: Soundness
+    lens: soundness
+    question: >
+      Are the technical claims, experimental methodology and research
+      conclusions sound and adequately supported?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: presentation
+    name: Presentation
+    lens: clarity
+    question: >
+      Quality of presentation: writing style, clarity, and contextualization
+      relative to prior work.
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: contribution
+    name: Contribution
+    lens: novelty
+    question: >
+      Quality of the overall contribution: are the questions important, are the
+      ideas original, and does it add value to the field?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: reproducibility
+    name: Reproducibility
+    lens: reproducibility
+    question: >
+      Is there a reproducibility statement and enough detail (code, data,
+      hyperparameters, seeds) to reproduce the results?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+overall:
+  name: Rating
+  accept_threshold: 6
+  scale:
+    labels:
+      10: strong accept, should be highlighted
+      8: accept, good paper
+      6: marginally above the acceptance threshold
+      5: marginally below the acceptance threshold
+      3: reject, not good enough
+      1: strong reject
+confidence:
+  labels: {5: absolutely certain, 4: confident, 3: fairly confident, 2: willing to defend, 1: educated guess}
+checklist:
+  - The problem and the claimed contributions are clearly stated.
+  - The approach is well motivated and positioned in the literature.
+  - Claims are supported theoretically or empirically, correctly and rigorously.
+  - Ethics and reproducibility statements are present when needed.
