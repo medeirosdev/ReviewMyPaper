@@ -135,6 +135,31 @@ def cmd_revise(args) -> int:
     return 0
 
 
+def cmd_render(args) -> int:
+    """Re-render review.md from review.json, optionally removing comments proven wrong."""
+    src = Path(args.review_json)
+    res = json.loads(src.read_text())
+    if args.drop_weakness:
+        drop = sorted(set(args.drop_weakness), reverse=True)
+        ws = res["meta"]["weaknesses"]
+        for n in drop:
+            if not 1 <= n <= len(ws):
+                raise ValueError(f"--drop-weakness {n}: the review has {len(ws)} weaknesses")
+        for n in drop:
+            w = ws.pop(n - 1)
+            res.setdefault("corrections", []).append({
+                "kind": "dropped_weakness",
+                "note": f"Weakness \"{w['point'][:90]}…\" was removed after verification: {args.reason or 'shown to be incorrect'}.",
+                "removed": w["point"],
+            })
+        src.write_text(json.dumps(res, ensure_ascii=False, indent=2))
+        _progress(f"Removed {len(drop)} weakness(es); corrections recorded in {src}")
+    out = Path(args.out) if args.out else src.with_suffix(".md")
+    out.write_text(render_review(res))
+    _progress(f"Wrote {out}")
+    return 0
+
+
 def cmd_ingest(args) -> int:
     doc = load_document(args.input, args.grobid_url)
     if args.json:
@@ -280,6 +305,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--max-actions", type=int, default=15, help="max edit actions per round (default 15)")
     sp.add_argument("--compile", action="store_true", help="check that the LaTeX still compiles after each round (needs latexmk)")
     sp.set_defaults(func=cmd_revise)
+
+    sp = sub.add_parser("render", help="re-render review.md from review.json (optionally dropping wrong comments)")
+    sp.add_argument("review_json")
+    sp.add_argument("--drop-weakness", type=int, action="append", default=[], metavar="N", help="remove weakness number N (repeatable)")
+    sp.add_argument("--reason", default="", help="why the weakness was removed (recorded in the report)")
+    sp.add_argument("--out", "-o", default=None, help="output .md (default: next to the JSON)")
+    sp.set_defaults(func=cmd_render)
 
     sp = sub.add_parser("ingest", help="show how the paper was parsed (debug)")
     sp.add_argument("input")

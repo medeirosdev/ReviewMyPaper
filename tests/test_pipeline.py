@@ -86,3 +86,19 @@ def test_perturb_and_span_recall():
     sc = recall.score(fake_review, perturb.manifest(inj))
     assert sc["details"][over.id]["detected"] is True
     assert 0 < sc["recall"] < 1
+
+
+def test_render_drops_weakness_and_records_correction(tmp_path):
+    from reviewmypaper.cli import main
+
+    res = run_review(load_document(TOY), load_venue("generic"), make_backends("mock"), RunConfig(ensemble=1, reflections=0, novelty_search=False))
+    p = tmp_path / "review.json"
+    p.write_text(json.dumps(res))
+    n = len(res["meta"]["weaknesses"])
+    assert main(["render", str(p), "--drop-weakness", "1", "--reason", "verified wrong"]) == 0
+    out = json.loads(p.read_text())
+    assert len(out["meta"]["weaknesses"]) == n - 1
+    assert "verified wrong" in out["corrections"][0]["note"]
+    md = (tmp_path / "review.md").read_text()
+    assert "Corrections after verification" in md
+    assert not any(ord(c) > 0x2600 and ord(c) < 0x1FAFF for c in md)  # no emoji
