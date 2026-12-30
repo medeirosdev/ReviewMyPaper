@@ -149,6 +149,6 @@ def load_latex(path: Path) -> Document:
         doc.sections.append(
             Section(title=latex_to_text(title), text=latex_to_text(body[end:stop]), level=_LEVEL[mm.group(1)])
         )
-    # \appendix marker keeps sections as-is; drop empty trailing ones
-    doc.sections = [s for s in doc.sections if s.text or s.level == 1]
+    # Keep every heading, even with no text before its first child: dropping
+    # "\subsection{X}\subsubsection{Y}" headings hides real structure from reviewers.
     return doc

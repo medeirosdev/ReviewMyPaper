@@ -27,6 +27,18 @@ def test_load_latex_project():
     assert "SGA (ours) | 71.0" in exp  # tables rendered as rows
 
 
+def test_empty_parent_headings_are_kept(tmp_path):
+    (tmp_path / "main.tex").write_text(
+        "\\documentclass{article}\\begin{document}\n"
+        "\\section{Method}\n\\subsection{Pillar 1A}\nText A.\n"
+        "\\subsection{Pillar 1B}\n\\subsubsection{Terrain}\nText T.\n"
+        "\\subsection{Pillar 3}\n\\subsubsection{Meshing}\nText M.\n"
+        "\\end{document}\n"
+    )
+    titles = [s.title for s in load_document(tmp_path / "main.tex").sections]
+    assert titles == ["Method", "Pillar 1A", "Pillar 1B", "Terrain", "Pillar 3", "Meshing"]
+
+
 def test_latex_to_text_markers():
     t = latex_to_text(r"As shown in Table~\ref{tab:x}, \textbf{our} method~\cite{a,b} gets 5\%.")
     assert t == "As shown in Table [ref:tab:x], our method [cite:a,b] gets 5%."
