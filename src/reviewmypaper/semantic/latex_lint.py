@@ -88,7 +88,8 @@ def lint(doc: Document) -> list[LintIssue]:
             issues.append(LintIssue("leftover", "warning", f"{label}: …{ctx}…", _where(idx, pat)))
 
     # duplicated words ("the the")
-    plain = re.sub(r"\\(begin|end)\{[^}]*\}|\\[a-zA-Z]+\*?(\{[^}]*\})?|[{}$]", " ", src)
+    plain = re.sub(r"\$[^$]*\$", " ", src)  # math is not prose
+    plain = re.sub(r"\\(begin|end)\{[^}]*\}|\\[a-zA-Z]+\*?(\{[^}]*\})?|[{}$]", " ", plain)
     for m in re.finditer(r"\b(\w{2,})[ \t]+\1\b", plain, re.I):
         if not m.group(1).isdigit():
             issues.append(LintIssue("duplicated_word", "info", f'"{m.group(0)}"', _where(idx, r"(?i)\b" + re.escape(m.group(1)) + r"[ \t]+" + re.escape(m.group(1)) + r"\b")))

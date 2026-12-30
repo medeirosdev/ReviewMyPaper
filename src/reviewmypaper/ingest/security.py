@@ -19,7 +19,7 @@ _INJECTION = [
     r"(as|you are) an? (llm|language model|ai reviewer|ai assistant)",
     r"recommend (accept|acceptance)",
     r"do not (mention|highlight) (any )?(weakness|negative)",
-    r"system prompt",
+    r"(reveal|print|ignore) (your|the) system prompt",
     r"ignore os (comandos|instruções|instrucoes) anteriores",
     r"(dê|de|faça|escreva) uma (avaliação|revisão|revisao) positiva",
 ]

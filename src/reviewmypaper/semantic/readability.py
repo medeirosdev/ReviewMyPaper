@@ -13,13 +13,13 @@ _WORD = re.compile(r"[A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*")
 
 STRONG = {
     "en": [
-        r"\bstate[- ]of[- ]the[- ]art\b", r"\bsignificantly\b", r"\boutperform", r"\bfirst\b",
+        r"\bstate[- ]of[- ]the[- ]art\b", r"\bsignificantly\b", r"\boutperform", r"\b(the|our|is) first\b(?! (stage|step|time|pass|row|column|layer|part|half|author))|\bfirst to\b",
         r"\bnovel\b", r"\balways\b", r"\bnever\b", r"\bguarantee", r"\bprove[sn]?\b", r"\bclearly\b",
         r"\bwidely (used|known|accepted)\b", r"\bit is well known\b", r"\bdramatic", r"\bsuperior\b",
         r"\bbest\b", r"\bunprecedented\b", r"\bsolves?\b",
     ],
     "pt": [
-        r"\bestado da arte\b", r"\bsignificativamente\b", r"\bsupera", r"\bprimeir[oa]\b",
+        r"\bestado da arte\b", r"\bsignificativamente\b", r"\bsupera", r"\b(o|a|é o|é a) primeir[oa]\b(?! (etapa|fase|vez|parte))|\bprimeir[oa] a\b",
         r"\binédit[oa]\b", r"\bsempre\b", r"\bnunca\b", r"\bgarant", r"\bprova\b", r"\bclaramente\b",
         r"\bamplamente (utilizad|conhecid|aceit)", r"\bé (bem )?sabido\b", r"\bsuperior\b", r"\bmelhor\b",
         r"\bresolve\b",
@@ -43,6 +43,9 @@ COMMON_ACRONYMS = {
     "AI", "ML", "GPU", "GPUs", "CPU", "CPUs", "URL", "PDF", "API", "APIs", "USA", "EU", "UK", "IEEE", "ACM",
     "PhD", "RAM", "SQL", "HTML", "JSON", "XML", "HTTP", "TCP", "IP", "OK", "ID", "II", "III", "IV", "VI",
     "PC", "OS", "IoT", "DNA", "RNA", "TV", "SBC", "LaTeX", "TODO", "FIXME", "NB",
+    "GB", "MB", "KB", "TB", "MiB", "GiB", "KiB", "VRAM", "LLM", "LLMs", "GPT", "RTX", "NVIDIA", "CUDA",
+    "RGB", "RGBA", "FPS", "MIT", "BSD", "GPL", "BERT", "ViT", "CNN", "CNNs", "RNN", "GAN", "GANs", "MLP",
+    "LSTM", "SOTA", "USB", "SSD", "HDD", "UI", "UX", "CLI", "SDK", "MSc", "BSc",
 }
 
 
@@ -126,6 +129,10 @@ def analyze(doc: Document, long_sentence_words: int = 35, long_paragraph_words: 
 
     for name, text in _units(doc):
         clean = re.sub(r"\$[^$]*\$", " ", text)  # drop inline math
+        clean = "\n".join(
+            l for l in clean.splitlines()
+            if l.count(" | ") < 2 and not re.match(r"\s*\[(Table|Figure)\b", l)
+        )  # tables and float captions are not prose
         for para in re.split(r"\n\s*\n", clean):
             pw = len(_WORD.findall(para))
             if pw > long_paragraph_words:
@@ -148,9 +155,12 @@ def analyze(doc: Document, long_sentence_words: int = 35, long_paragraph_words: 
             # acronyms: definition = "(ACR)" or "ACR (long form)"
             for m in re.finditer(r"\(([A-Z][A-Za-z]*[A-Z]s?)\)", sent):
                 defined.add(m.group(1).rstrip("s"))
-            for m in re.finditer(r"\b([A-Z][A-Za-z]*[A-Z])s?\b", sent):
+            for m in re.finditer(r"\b([A-Z][A-Za-z]*[A-Z])s?\b(?!\()", sent):
                 a = m.group(1)
                 if a in COMMON_ACRONYMS or a in seen_acr or len(a) < 2 or len(a) > 8:
+                    continue
+                if "[cite:" in sent[m.end() : m.end() + 80]:  # name of a cited system/dataset
+                    seen_acr.add(a)
                     continue
                 seen_acr.add(a)
                 if a not in defined and f"({a})" not in sent and f"({a}s)" not in sent:

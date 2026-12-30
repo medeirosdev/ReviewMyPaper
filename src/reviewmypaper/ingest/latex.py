@@ -61,7 +61,7 @@ _KEEP_ARG = ("textbf", "textit", "emph", "underline", "texttt", "textsc", "mbox"
 
 def latex_to_text(s: str) -> str:
     """Lossy LaTeX -> readable text; keeps citations/refs as markers reviewers can see."""
-    s = re.sub(r"\\begin\{(figure|table)\*?\}.*?\\end\{\1\*?\}", lambda m: _float_caption(m.group(0), m.group(1)), s, flags=re.S)
+    s = re.sub(r"XX(m.group(0), m.group(1)), s, flags=re.S)
     s = re.sub(r"\\begin\{(equation|align|gather|multline)\*?\}(.*?)\\end\{\1\*?\}", r" $\2$ ", s, flags=re.S)
     s = re.sub(r"\\(cite[tp]?|citep|citet|citeauthor|autocite|parencite)\*?(\[[^\]]*\])*\{([^}]*)\}", r"[cite:\3]", s)
     s = re.sub(r"\\(eqref|autoref|cref|Cref|ref)\{([^}]*)\}", r"[ref:\2]", s)

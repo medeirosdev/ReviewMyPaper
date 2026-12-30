@@ -1,0 +1,65 @@
+id: journal
+name: Journal (Elsevier / Springer / IEEE Transactions style)
+source: Synthesis of typical journal reviewer forms (Elsevier, Springer, IEEE)
+notes: >
+  Journals judge completeness and archival value more than conferences, allow
+  longer papers and expect a thorough related-work discussion and limitations.
+  The decision scale is accept / minor revision / major revision / reject.
+  Check the journal's scope ("Aims and Scope") and its reviewer form.
+guidance: >
+  Review as a journal referee. Assess fit to the journal's scope, whether the
+  contribution is complete and of archival quality, and whether the claims are
+  fully supported. Major revision means the work is promising but needs
+  substantial new analysis or rewriting; minor revision means only
+  presentation-level or small fixes remain.
+criteria:
+  - id: originality
+    name: Originality and contribution
+    lens: novelty
+    question: >
+      Is the contribution new and clearly positioned against the state of the
+      art, including recent journal and conference work?
+    scale: {labels: {5: excellent, 4: good, 3: fair, 2: weak, 1: poor}}
+  - id: soundness
+    name: Technical soundness
+    lens: soundness
+    question: >
+      Is the methodology correct and rigorous? Are experiments, baselines,
+      statistics and ablations sufficient to support every claim?
+    scale: {labels: {5: excellent, 4: good, 3: fair, 2: weak, 1: poor}}
+  - id: significance
+    name: Significance and scope fit
+    lens: significance
+    question: >
+      Is the work important for the journal's readership and within its scope?
+      Does it have lasting (archival) value?
+    scale: {labels: {5: excellent, 4: good, 3: fair, 2: weak, 1: poor}}
+  - id: presentation
+    name: Presentation and organization
+    lens: clarity
+    question: >
+      Is the paper well organized, concise for its length, with clear figures,
+      tables and English? Are the abstract and conclusions consistent with the body?
+    scale: {labels: {5: excellent, 4: good, 3: fair, 2: weak, 1: poor}}
+  - id: reproducibility
+    name: Reproducibility and data availability
+    lens: reproducibility
+    question: >
+      Are data, code, parameters and protocols available or described well
+      enough to reproduce the results, as required by data-availability policies?
+    scale: {labels: {5: excellent, 4: good, 3: fair, 2: weak, 1: poor}}
+overall:
+  name: Recommendation
+  accept_threshold: 3
+  scale:
+    labels: {4: accept, 3: minor revision, 2: major revision, 1: reject}
+confidence:
+  labels: {5: expert, 4: high, 3: medium, 2: low, 1: none}
+checklist:
+  - The title, abstract and highlights reflect the actual results.
+  - The paper fits the journal's aims and scope.
+  - Related work covers recent journal and conference literature.
+  - Limitations are discussed explicitly.
+  - Data and code availability statement is present.
+  - Figures and tables are readable and referenced in the text.
+  - The conclusions follow from the results.
