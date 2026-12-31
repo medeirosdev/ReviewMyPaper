@@ -17,6 +17,13 @@ class BackendError(RuntimeError):
     pass
 
 
+class QuotaError(BackendError):
+    """The CLI's account quota / rate limit is exhausted: retrying now is pointless."""
+
+
+_QUOTA = re.compile(r"quota|rate.?limit|usage limit|limit reached|resets in|too many requests|429", re.I)
+
+
 @dataclass
 class Usage:
     calls: int = 0
@@ -93,6 +100,8 @@ class Backend(ABC):
         self.retries = retries
         self.trace_path = trace_path
         self.usage = Usage()
+        self.cache: dict[str, dict] = {}  # label -> output, filled by --resume
+        self.quota_exhausted = ""  # set on the first quota error; later calls fail fast
         self._lock = threading.Lock()
         self._workdir = tempfile.TemporaryDirectory(prefix=f"rmp-{self.name}-")
 
@@ -102,6 +111,14 @@ class Backend(ABC):
 
     # ------------------------------------------------------------------ API
     def complete(self, system: str, prompt: str, schema: dict, label: str = "") -> dict:
+        cached = self.cache.get(label) if label else None
+        if cached is not None and not validate(cached, schema):
+            with self._lock:
+                self.usage.by_label["cached"] = self.usage.by_label.get("cached", 0) + 1
+            self._trace(label, 0, 0.0, {"cached": True}, cached)
+            return cached
+        if self.quota_exhausted:
+            raise QuotaError(f"[{self.label}] {label}: skipped, quota exhausted earlier ({self.quota_exhausted[:120]})")
         last_err = ""
         for attempt in range(self.retries + 1):
             t0 = time.time()
@@ -124,6 +141,9 @@ class Backend(ABC):
             if not errs:
                 return obj
             last_err = "; ".join(errs[:5])
+            if _QUOTA.search(last_err):
+                self.quota_exhausted = last_err
+                raise QuotaError(f"[{self.label}] {label}: {last_err}")
         raise BackendError(f"[{self.label}] {label}: failed after {self.retries + 1} attempts: {last_err}")
 
     @abstractmethod

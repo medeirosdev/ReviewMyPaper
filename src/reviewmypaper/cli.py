@@ -41,6 +41,8 @@ def _add_backend_args(p: argparse.ArgumentParser) -> None:
     g.add_argument("--agy-model", default=None, help="model for the Antigravity CLI (see `agy models`)")
     g.add_argument("--effort", default=None, help="reasoning effort passed to the CLI (low|medium|high|xhigh|max)")
     g.add_argument("--timeout", type=int, default=1200, help="seconds per CLI call (default 1200)")
+    g.add_argument("--fallback", default=None, choices=["claude", "antigravity"],
+                   help="switch to this CLI for the rest of the run if the main one hits its quota")
 
 
 def _add_review_args(p: argparse.ArgumentParser) -> None:
@@ -72,7 +74,22 @@ def _cfg(args) -> RunConfig:
 
 
 def _backends(args, trace: Path | None):
-    return make_backends(args.backend, args.claude_model, args.agy_model, args.effort, args.timeout, trace)
+    from reviewmypaper.llm import load_resume_cache, with_fallback
+
+    bs = make_backends(args.backend, args.claude_model, args.agy_model, args.effort, args.timeout, trace)
+    fb = None
+    if getattr(args, "fallback", None) and args.fallback != args.backend:
+        fb = make_backends(args.fallback, args.claude_model, args.agy_model, args.effort, args.timeout, trace)[0]
+    bs = with_fallback(bs, fb)
+    if getattr(args, "resume", False) and trace is not None:
+        cache = load_resume_cache(trace)
+        for b in bs + ([fb] if fb else []):
+            b.cache = cache
+            for inner in (getattr(b, "primary", None), getattr(b, "secondary", None)):
+                if inner is not None:
+                    inner.cache = cache
+        _progress(f"Resuming: {len(cache)} successful call(s) reused from {trace}")
+    return bs
 
 
 # ---------------------------------------------------------------- commands
@@ -281,6 +298,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("input", help="main .tex, LaTeX project folder, Overleaf .zip, or .pdf")
         sp.add_argument("--out", "-o", default=None, help="output directory (default: reviews/<name>-<venue>-<time>)")
         sp.add_argument("--quiet", "-q", action="store_true", help="do not print the report to stdout")
+        sp.add_argument("--resume", action="store_true", help="reuse successful calls from <out>/trace.jsonl of an interrupted run (same --out)")
         _add_backend_args(sp)
         if review:
             _add_review_args(sp)

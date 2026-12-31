@@ -102,3 +102,39 @@ def test_render_drops_weakness_and_records_correction(tmp_path):
     md = (tmp_path / "review.md").read_text()
     assert "Corrections after verification" in md
     assert not any(ord(c) > 0x2600 and ord(c) < 0x1FAFF for c in md)  # no emoji
+
+
+def test_quota_fallback_and_resume(tmp_path):
+    from reviewmypaper.llm import QuotaError, load_resume_cache, with_fallback
+    from reviewmypaper.llm.base import BackendError
+    from reviewmypaper.llm.mock import MockBackend
+
+    class QuotaAfter(MockBackend):
+        """Answers n calls, then reports an exhausted quota like agy does."""
+
+        def __init__(self, n, **kw):
+            self.left = n
+            super().__init__(**kw)
+
+        def _run(self, system, prompt, schema):
+            if self.left <= 0:
+                raise BackendError("agy ERROR: Individual quota reached. Resets in 1h45m.")
+            self.left -= 1
+            return super()._run(system, prompt, schema)
+
+    trace = tmp_path / "trace.jsonl"
+    flaky = QuotaAfter(3, trace_path=trace)
+    with pytest.raises(QuotaError):  # no fallback: quota is not retried, the run stops
+        run_review(load_document(TOY), load_venue("generic"), [flaky], RunConfig(ensemble=1, reflections=1, novelty_search=False, workers=1))
+    assert flaky.usage.calls == 4  # 3 successes + 1 quota failure, no pointless retries
+
+    cache = load_resume_cache(trace)
+    assert len(cache) == 3
+    fb = MockBackend(trace_path=trace)
+    bs = with_fallback([QuotaAfter(0, trace_path=trace)], fb)
+    for b in (bs[0], bs[0].primary, fb):
+        b.cache = cache
+    res = run_review(load_document(TOY), load_venue("generic"), bs, RunConfig(ensemble=1, reflections=1, novelty_search=False, workers=1))
+    assert res["meta"]["overall"] is not None
+    assert bs[0].exhausted
+    assert bs[0].primary.usage.by_label.get("cached") == 3  # the 3 earlier successes were reused

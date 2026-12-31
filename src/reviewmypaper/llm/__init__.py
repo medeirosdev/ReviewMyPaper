@@ -5,11 +5,70 @@ from __future__ import annotations
 from pathlib import Path
 
 from reviewmypaper.llm.antigravity_cli import AntigravityCLI
-from reviewmypaper.llm.base import Backend, BackendError, Usage
+from reviewmypaper.llm.base import Backend, BackendError, QuotaError, Usage
 from reviewmypaper.llm.claude_cli import ClaudeCLI
 from reviewmypaper.llm.mock import MockBackend
 
-__all__ = ["Backend", "BackendError", "Usage", "make_backends"]
+__all__ = ["Backend", "BackendError", "QuotaError", "Usage", "make_backends", "with_fallback", "load_resume_cache"]
+
+
+class FallbackBackend(Backend):
+    """Use ``primary``; once it reports an exhausted quota, switch to ``secondary`` for the rest of the run."""
+
+    def __init__(self, primary: Backend, secondary: Backend):
+        self.primary, self.secondary = primary, secondary
+        self.name = primary.name
+        self.exhausted = False
+        super().__init__(model=primary.model, timeout=primary.timeout, trace_path=primary.trace_path)
+        self.usage = primary.usage
+
+    @property
+    def label(self) -> str:
+        return f"{self.primary.label}->{self.secondary.label}" if self.exhausted else self.primary.label
+
+    def complete(self, system, prompt, schema, label=""):
+        if not self.exhausted:
+            try:
+                return self.primary.complete(system, prompt, schema, label)
+            except QuotaError:
+                self.exhausted = True
+        return self.secondary.complete(system, prompt, schema, label)
+
+    def run_agent(self, system, prompt, schema, cwd, label="agent"):
+        if not self.exhausted:
+            try:
+                return self.primary.run_agent(system, prompt, schema, cwd, label)
+            except QuotaError:
+                self.exhausted = True
+        return self.secondary.run_agent(system, prompt, schema, cwd, label)
+
+    def _run(self, system, prompt, schema):  # pragma: no cover - never called directly
+        raise NotImplementedError
+
+    def check(self) -> str:
+        return f"{self.primary.check()} / fallback {self.secondary.check()}"
+
+
+def with_fallback(backends: list[Backend], fallback: Backend | None) -> list[Backend]:
+    return backends if fallback is None else [FallbackBackend(b, fallback) for b in backends]
+
+
+def load_resume_cache(trace_path: Path) -> dict[str, dict]:
+    """Successful outputs of a previous (interrupted) run, keyed by call label."""
+    import json
+
+    cache: dict[str, dict] = {}
+    if not trace_path.exists():
+        return cache
+    for line in trace_path.read_text().splitlines():
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        out = rec.get("output")
+        if rec.get("label") and isinstance(out, dict) and "errors" not in out:
+            cache[rec["label"]] = out
+    return cache
 
 
 def make_backends(

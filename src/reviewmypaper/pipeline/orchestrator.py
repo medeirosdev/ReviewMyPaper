@@ -88,7 +88,11 @@ def run_review(
         draft = be.complete(system, prompts.criterion_prompt(paper, venue, c, contrib, related_txt, persona), schemas.criterion_review(c.scale), f"criterion:{c.id}:r{k}")
         history = []
         for r in range(cfg.reflections):
-            rev = be.complete(system, prompts.reflection_prompt(paper, venue, c, json.dumps(draft, ensure_ascii=False, indent=1), r + 1), schemas.reflection(c.scale), f"reflect:{c.id}:r{k}:{r + 1}")
+            try:
+                rev = be.complete(system, prompts.reflection_prompt(paper, venue, c, json.dumps(draft, ensure_ascii=False, indent=1), r + 1), schemas.reflection(c.scale), f"reflect:{c.id}:r{k}:{r + 1}")
+            except BackendError as e:  # keep the draft rather than losing the whole review
+                history.append({"error": str(e)[:300]})
+                break
             history.append({"score_before": draft["score"], "score_after": rev["score"], "changes": rev.get("changes", "")})
             draft = {kk: rev[kk] for kk in ("score", "justification", "strengths", "weaknesses", "questions")}
         return {"reviewer": k, "backend": be.label, "persona": persona, "criterion": c.id, **evidence.verify_review(doc, draft), "reflection": history}
@@ -189,7 +193,12 @@ def run_review(
             sem = run_semantic(doc, None, system, paper)
 
     implied = _criteria_implied(scores, venue)
-    usage = {b.label: vars(b.usage) for b in backends}
+    usage, seen = {}, set()
+    for b in backends:
+        for inner in (getattr(b, "primary", None), getattr(b, "secondary", None)) if hasattr(b, "primary") else (b,):
+            if id(inner) not in seen:
+                seen.add(id(inner))
+                usage[inner.label] = vars(inner.usage)
     _log(progress, f"Done in {time.time() - t0:.0f}s")
     return {
         "tool": "ReviewMyPaper",
