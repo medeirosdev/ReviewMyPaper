@@ -1,0 +1,80 @@
+id: icml
+name: ICML
+source: https://icml.cc/Conferences/2025/ReviewerInstructions
+notes: >
+  ICML (2025 onward) uses a structured form: Claims and Evidence, Methods and
+  Evaluation Criteria, Theoretical Claims, Experimental Designs or Analyses,
+  Relation to Broader Literature, Essential References Not Discussed, and an
+  Overall Recommendation from 1 (reject) to 5 (strong accept). The form has no
+  numeric sub-scores; the 1-4 criterion scores below are internal to
+  ReviewMyPaper. Check the current year's reviewer instructions.
+guidance: >
+  Focus on whether the claims are supported by convincing evidence, whether the
+  methods and evaluation criteria make sense for the problem, whether proofs of
+  theoretical claims are correct, and whether essential related work is
+  missing. Do not reject for lack of state-of-the-art results alone if the
+  insight is valuable. The Impact Statement is required but not a criterion.
+criteria:
+  - id: claims_evidence
+    name: Claims and evidence
+    lens: soundness
+    question: >
+      Are the claims made in the submission supported by clear and convincing
+      evidence? Which claims are problematic and why?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: methods_experiments
+    name: Methods, evaluation criteria and experimental design
+    lens: reproducibility
+    question: >
+      Do the proposed methods, benchmarks and evaluation criteria make sense for
+      the problem? Are the experimental designs and analyses sound and valid
+      (baselines, statistics, seeds, ablations, compute)?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: theory
+    name: Theoretical claims
+    lens: soundness
+    question: >
+      Are the proofs of theoretical claims (propositions, theorems) correct, with
+      assumptions stated? Check each proof that is in the paper or appendix.
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: literature
+    name: Relation to the literature and essential references
+    lens: novelty
+    question: >
+      How are the key contributions related to the broader scientific
+      literature? Are there related works essential to understanding the
+      contribution that are not cited or discussed?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: significance
+    name: Significance
+    lens: significance
+    question: >
+      Would the ICML community find the results important, and are others
+      likely to use or build on them?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+  - id: clarity
+    name: Clarity
+    lens: clarity
+    question: >
+      Is the paper clearly written and organized, with notation and terms
+      defined, so that an expert can follow and reproduce it?
+    scale: {labels: {4: excellent, 3: good, 2: fair, 1: poor}}
+overall:
+  name: Overall recommendation
+  accept_threshold: 3
+  scale:
+    labels:
+      5: strong accept
+      4: accept
+      3: weak accept
+      2: weak reject
+      1: reject
+confidence:
+  labels: {5: absolutely certain, 4: confident, 3: fairly confident, 2: willing to defend, 1: educated guess}
+checklist:
+  - The main claims in the abstract and introduction are supported by the experiments or proofs.
+  - Theoretical results state their assumptions and include complete proofs.
+  - Baselines are appropriate and fairly tuned; results report variance or significance.
+  - Essential related work is cited and discussed.
+  - Experimental details (data, hyperparameters, compute) allow reproduction.
+  - The Impact Statement is present.

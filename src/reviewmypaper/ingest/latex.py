@@ -56,6 +56,28 @@ def _find_command_arg(src: str, cmd: str) -> str:
     return content
 
 
+GREEK = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ",
+    "eta": "η", "theta": "θ", "kappa": "κ", "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ", "pi": "π",
+    "rho": "ρ", "sigma": "σ", "tau": "τ", "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Sigma": "Σ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
+}
+
+
+def _texorpdf(s: str) -> str:
+    """\\texorpdfstring{TeX}{plain} -> TeX (keeping both duplicated headings)."""
+    out, i = [], 0
+    while True:
+        j = s.find("\\texorpdfstring{", i)
+        if j < 0:
+            return "".join(out) + s[i:]
+        first, k = _read_braced(s, j + len("\\texorpdfstring{"))
+        if k < len(s) and s[k] == "{":
+            _, k = _read_braced(s, k + 1)
+        out += [s[i:j], first]
+        i = k
+
+
 _KEEP_ARG = ("textbf", "textit", "emph", "underline", "texttt", "textsc", "mbox", "text", "hl")
 
 
@@ -63,6 +85,9 @@ def latex_to_text(s: str) -> str:
     """Lossy LaTeX -> readable text; keeps citations/refs as markers reviewers can see."""
     s = re.sub(r"\\begin\{(figure|table|algorithm)\*?\}.*?\\end\{\1\*?\}", lambda m: _float_caption(m.group(0), m.group(1)), s, flags=re.S)
     s = re.sub(r"\\begin\{(equation|align|gather|multline)\*?\}(.*?)\\end\{\1\*?\}", r" $\2$ ", s, flags=re.S)
+    s = _texorpdf(s)
+    s = re.sub(r"\\(" + "|".join(GREEK) + r")(?![a-zA-Z])", lambda m: GREEK[m.group(1)], s)
+    s = re.sub(r"\\(text|mathrm|mathit|mathbf|mathcal|operatorname|textrm|textsf)\{([^{}]*)\}", r"\2", s)
     s = re.sub(r"\\(cite[tp]?|citep|citet|citeauthor|autocite|parencite)\*?(\[[^\]]*\])*\{([^}]*)\}", r"[cite:\3]", s)
     s = re.sub(r"\\(eqref|autoref|cref|Cref|ref)\{([^}]*)\}", r"[ref:\2]", s)
     s = re.sub(r"\\label\{[^}]*\}", "", s)
@@ -118,7 +143,10 @@ def load_latex(path: Path) -> Document:
     seen: list[str] = [str(path.resolve())]
     src = _resolve_inputs(src, path.parent, seen=seen)
     doc = Document(source_path=str(path), source_format="latex", source_files=seen, raw_source=src)
-    doc.title = latex_to_text(_find_command_arg(src, "title"))
+    for cmd in ("title", "icmltitle", "Title", "papertitle"):  # \icmltitle: ICML template
+        doc.title = latex_to_text(_find_command_arg(src, cmd))
+        if doc.title:
+            break
     m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", src, re.S)
     if m:
         doc.abstract = latex_to_text(m.group(1))
